@@ -1,11 +1,8 @@
 package jd.mg.ships.bot
 
-import jd.mg.ships.game.GameRules
-import jd.mg.ships.game.GameRules.BOARD_SIZE
-import jd.mg.ships.game.cells
-import jd.mg.ships.game.fitsOnBoard
-import jd.mg.ships.game.isOnBoard
-import jd.mg.ships.game.orthogonalNeighbors
+import jd.mg.ships.game.Game.Companion.ALL_POSITIONS
+import jd.mg.ships.game.Game.Companion.BOARD_SIZE
+import jd.mg.ships.game.Game.Companion.FLEET_SHIP_SIZES
 import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
@@ -25,7 +22,7 @@ class TargetingMap {
     private enum class Cell { UNKNOWN, MISS, HIT, SUNK, EMPTY }
 
     private val cells = Array(BOARD_SIZE * BOARD_SIZE) { Cell.UNKNOWN }
-    private val remainingShipSizes = GameRules.FLEET_SHIP_SIZES.toMutableList()
+    private val remainingShipSizes = FLEET_SHIP_SIZES.toMutableList()
 
     fun record(shot: Shot) {
         if (!shot.position.isOnBoard()) return
@@ -103,8 +100,8 @@ class TargetingMap {
         val HIT_WEIGHTS = LongArray(6) { hits -> pow(50L, hits) }
 
         val PLACEMENTS: Map<Int, List<IndexedPlacement>> =
-            GameRules.FLEET_SHIP_SIZES.distinct().associateWith { size ->
-                GameRules.ALL_POSITIONS
+            FLEET_SHIP_SIZES.distinct().associateWith { size ->
+                ALL_POSITIONS
                     .flatMap { position -> Direction.entries.map { ShipPlacement(size, position, it) } }
                     .filter { it.fitsOnBoard() }
                     .map { ship ->

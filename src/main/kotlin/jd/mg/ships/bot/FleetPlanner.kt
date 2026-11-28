@@ -1,8 +1,6 @@
 package jd.mg.ships.bot
 
-import jd.mg.ships.game.GameRules
-import jd.mg.ships.game.canJoin
-import jd.mg.ships.game.fitsOnBoard
+import jd.mg.ships.game.Game.Companion.ALL_POSITIONS
 import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.ShipPlacement
 
@@ -45,7 +43,7 @@ class FleetPlanner {
         candidatePlacements(size).firstOrNull { it.canJoin(fixedShips) } ?: candidatePlacements(size).first()
 
     private fun candidatePlacements(size: Int): List<ShipPlacement> =
-        GameRules.ALL_POSITIONS
+        ALL_POSITIONS
             .flatMap { position -> Direction.entries.map { ShipPlacement(size, position, it) } }
             .filter { it.fitsOnBoard() }
             .shuffled()

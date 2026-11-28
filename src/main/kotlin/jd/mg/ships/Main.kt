@@ -2,7 +2,7 @@ package jd.mg.ships
 
 import jd.mg.ships.bot.ProbabilityBot
 import jd.mg.ships.game.CompositeGameListener
-import jd.mg.ships.game.GameEngine
+import jd.mg.ships.game.Game
 import jd.mg.ships.game.GameListener
 import jd.mg.ships.game.GameLogger
 import jd.mg.ships.game.Player
@@ -15,12 +15,12 @@ import java.time.LocalDateTime
  */
 fun main() {
     buildGameLogger().use { gameLogger ->
-        val gameEngine = GameEngine(
+        val game = Game(
             player1 = ProbabilityBot(),
             player2 = ProbabilityBot(),
             listener = CompositeGameListener(gameLogger, ConsoleWarnings),
         )
-        gameEngine.play()
+        game.play()
     }
 }
 

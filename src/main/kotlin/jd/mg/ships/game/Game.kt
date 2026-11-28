@@ -16,7 +16,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * - [MAX_CONSECUTIVE_INVALID_MOVES] invalid moves in a row lose the game,
  * - a bot call exceeding [MOVE_TIME_LIMIT] loses the game.
  */
-class GameEngine(
+class Game(
     player1: Bot,
     player2: Bot,
     private val listener: GameListener,
@@ -139,10 +139,10 @@ class GameEngine(
     private inner class Contestant(val player: Player, val bot: Bot) {
         val board = Board()
         /** Positions on the opponent's board not shot at yet, in row-by-row order. */
-        val untargetedPositions: MutableSet<Position> = LinkedHashSet(GameRules.ALL_POSITIONS)
+        val untargetedPositions: MutableSet<Position> = LinkedHashSet(ALL_POSITIONS)
         var consecutiveInvalidMoves = 0
 
-        val shotsFired: Int get() = GameRules.ALL_POSITIONS.size - untargetedPositions.size
+        val shotsFired: Int get() = ALL_POSITIONS.size - untargetedPositions.size
 
         fun availableTargets(): List<Position> = untargetedPositions.toList()
 
@@ -155,6 +155,15 @@ class GameEngine(
     }
 
     companion object {
+        const val BOARD_SIZE = 10
+
+        /** Sizes of all ships in a complete fleet, largest first. */
+        val FLEET_SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
+
+        /** Every position on the board, ordered row by row. */
+        val ALL_POSITIONS: List<Position> =
+            (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
+
         private const val MAX_CONSECUTIVE_INVALID_MOVES: Int = 3
         private val MOVE_TIME_LIMIT: Duration = 500.milliseconds
     }

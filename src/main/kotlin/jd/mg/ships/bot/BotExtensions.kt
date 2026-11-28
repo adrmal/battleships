@@ -1,25 +1,12 @@
-package jd.mg.ships.game
+package jd.mg.ships.bot
 
+import jd.mg.ships.game.Game.Companion.BOARD_SIZE
 import jd.mg.ships.tournament.api.Direction.*
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import kotlin.math.abs
 
-/**
- * Board geometry and fleet rules shared by the game engine and the bot.
- */
-object GameRules {
-    const val BOARD_SIZE = 10
-
-    /** Sizes of all ships in a complete fleet, largest first. */
-    val FLEET_SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
-
-    /** Every position on the board, ordered row by row. */
-    val ALL_POSITIONS: List<Position> =
-        (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
-}
-
-fun Position.isOnBoard(): Boolean = x in 0 until GameRules.BOARD_SIZE && y in 0 until GameRules.BOARD_SIZE
+fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
 
 /** Positions sharing an edge with this one that lie on the board. */
 fun Position.orthogonalNeighbors(): List<Position> =
