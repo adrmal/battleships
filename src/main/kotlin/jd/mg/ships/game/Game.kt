@@ -53,26 +53,27 @@ class Game(
 
     /** Returns the reason the contestant lost while placing ships, or null when the fleet is complete. */
     private fun placeFleet(contestant: Contestant, executor: MoveExecutor): GameEndReason? {
-        val board = contestant.board
-        while (!board.isFleetComplete) {
-            val outcome = executor.execute { contestant.bot.placeShip(board.placements, board.remainingShipSizes) }
-            val ship = when (outcome) {
-                is MoveOutcome.Completed -> outcome.value
-                is MoveOutcome.Failed -> {
-                    contestant.registerInvalidMove("placeShip failed: ${outcome.error}")?.let { return it }
-                    continue
-                }
-                MoveOutcome.TimedOut -> return MOVE_TIMEOUT
-            }
-            val error = board.placementError(ship)
-            if (error != null) {
-                contestant.registerInvalidMove("rejected ship placement: $error")?.let { return it }
-                continue
-            }
-            board.placeShip(ship)
-            contestant.consecutiveInvalidMoves = 0
-            listener.onShipPlaced(contestant.player, ship)
+        while (!contestant.board.isFleetComplete) {
+            placeShip(contestant, executor)?.let { return it }
         }
+        return null
+    }
+
+    private fun placeShip(contestant: Contestant, executor: MoveExecutor): GameEndReason? {
+        val board = contestant.board
+        val outcome = executor.execute { contestant.bot.placeShip(board.placements, board.remainingShipSizes) }
+        val ship = when (outcome) {
+            is MoveOutcome.Completed -> outcome.value
+            is MoveOutcome.Failed -> return contestant.registerInvalidMove("placeShip failed: ${outcome.error}")
+            MoveOutcome.TimedOut -> return MOVE_TIMEOUT
+        }
+        val error = board.placementError(ship)
+        if (error != null) {
+            return contestant.registerInvalidMove("rejected ship placement: $error")
+        }
+        board.placeShip(ship)
+        contestant.consecutiveInvalidMoves = 0
+        listener.onShipPlaced(contestant.player, ship)
         return null
     }
 
