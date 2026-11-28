@@ -1,11 +1,11 @@
 package jd.mg.ships.bot
 
-import jd.mg.ships.rules.GameRules
-import jd.mg.ships.rules.GameRules.BOARD_SIZE
-import jd.mg.ships.rules.cells
-import jd.mg.ships.rules.fitsOnBoard
-import jd.mg.ships.rules.isOnBoard
-import jd.mg.ships.rules.orthogonalNeighbors
+import jd.mg.ships.game.GameRules
+import jd.mg.ships.game.GameRules.BOARD_SIZE
+import jd.mg.ships.game.cells
+import jd.mg.ships.game.fitsOnBoard
+import jd.mg.ships.game.isOnBoard
+import jd.mg.ships.game.orthogonalNeighbors
 import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement

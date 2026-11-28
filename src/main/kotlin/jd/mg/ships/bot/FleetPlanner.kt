@@ -1,8 +1,8 @@
 package jd.mg.ships.bot
 
-import jd.mg.ships.rules.GameRules
-import jd.mg.ships.rules.canJoin
-import jd.mg.ships.rules.fitsOnBoard
+import jd.mg.ships.game.GameRules
+import jd.mg.ships.game.canJoin
+import jd.mg.ships.game.fitsOnBoard
 import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.ShipPlacement
 

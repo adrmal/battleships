@@ -2,7 +2,6 @@ package jd.mg.ships.game
 
 import jd.mg.ships.game.GameEndReason.*
 import jd.mg.ships.game.Player.*
-import jd.mg.ships.rules.GameRules
 import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.Position
 import kotlin.random.Random

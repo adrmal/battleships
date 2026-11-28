@@ -1,9 +1,5 @@
 package jd.mg.ships.game
 
-import jd.mg.ships.rules.GameRules
-import jd.mg.ships.rules.canJoin
-import jd.mg.ships.rules.cells
-import jd.mg.ships.rules.isOnBoard
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
