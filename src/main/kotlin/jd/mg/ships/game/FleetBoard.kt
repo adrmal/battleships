@@ -1,0 +1,49 @@
+package jd.mg.ships.game
+
+import jd.mg.ships.rules.GameRules
+import jd.mg.ships.rules.canJoin
+import jd.mg.ships.rules.cells
+import jd.mg.ships.rules.isOnBoard
+import jd.mg.ships.tournament.api.Position
+import jd.mg.ships.tournament.api.ShipPlacement
+import jd.mg.ships.tournament.api.Shot
+import jd.mg.ships.tournament.api.ShotResult
+
+/**
+ * A player's own board: the ships they placed and the damage taken from the opponent.
+ */
+internal class FleetBoard {
+    private val ships = mutableListOf<ShipState>()
+    private val sizesToPlace = GameRules.FLEET_SHIP_SIZES.toMutableList()
+
+    val placements: List<ShipPlacement> get() = ships.map { it.placement }
+    val remainingShipSizes: List<Int> get() = sizesToPlace.toList()
+    val isFleetComplete: Boolean get() = sizesToPlace.isEmpty()
+    val allShipsSunk: Boolean get() = ships.all { it.isSunk }
+
+    /** Returns null when the ship can be placed, otherwise the reason it cannot. */
+    fun placementError(ship: ShipPlacement): String? = when {
+        ship.size !in sizesToPlace -> "no ship of size ${ship.size} left to place"
+        !ship.canJoin(placements) -> "ship $ship is off the board, overlaps or shares an edge with another ship"
+        else -> null
+    }
+
+    fun place(ship: ShipPlacement) {
+        placementError(ship)?.let { throw IllegalArgumentException(it) }
+        ships += ShipState(ship)
+        sizesToPlace.remove(ship.size)
+    }
+
+    fun receiveShot(position: Position): Shot {
+        require(position.isOnBoard()) { "Position $position is off the board" }
+        val ship = ships.firstOrNull { position in it.cells } ?: return Shot(position, ShotResult.MISS)
+        ship.hits += position
+        return if (ship.isSunk) Shot(position, ShotResult.SUNK, ship.placement) else Shot(position, ShotResult.HIT)
+    }
+
+    private class ShipState(val placement: ShipPlacement) {
+        val cells: Set<Position> = placement.cells().toSet()
+        val hits = mutableSetOf<Position>()
+        val isSunk: Boolean get() = hits.size == cells.size
+    }
+}
