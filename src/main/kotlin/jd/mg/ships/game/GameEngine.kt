@@ -22,32 +22,29 @@ class GameEngine(
     player2: Bot,
     private val listener: GameListener,
 ) {
-    private val contestants = mapOf(
-        PLAYER_1 to Contestant(PLAYER_1, player1),
-        PLAYER_2 to Contestant(PLAYER_2, player2),
-    )
+    private val contestant1 = Contestant(PLAYER_1, player1)
+    private val contestant2 = Contestant(PLAYER_2, player2)
     private var played = false
 
     fun play(): GameResult {
-        check(!played) { "A GameEngine plays only one game" }
+        check(!played) { "Game engine plays only one game!" }
         played = true
 
-        val result = MoveExecutor(MOVE_TIME_LIMIT).use { executor ->
+        val gameResult = MoveExecutor(MOVE_TIME_LIMIT).use { executor ->
             playGame(executor)
         }
-        listener.onGameOver(result)
-        return result
+        listener.onGameOver(gameResult)
+        return gameResult
     }
 
     private fun playGame(executor: MoveExecutor): GameResult {
-        for (contestant in contestants.values) {
-            placeFleet(contestant, executor)?.let { reason -> return resultWhenLost(contestant.player, reason) }
-        }
+        placeFleet(contestant1, executor)?.let { endReason -> return resultWhenLost(PLAYER_1, endReason) }
+        placeFleet(contestant2, executor)?.let { endReason -> return resultWhenLost(PLAYER_2, endReason) }
 
-        var attacker = contestants.getValue(Player.entries.random(Random.Default))
+        var attacker = if (Random.nextBoolean()) contestant1 else contestant2
         while (true) {
-            val defender = contestants.getValue(attacker.player.opponent)
-            takeTurn(attacker, defender, executor)?.let { reason -> return resultWhenLost(attacker.player, reason) }
+            val defender = if (attacker === contestant1) contestant2 else contestant1
+            takeTurn(attacker, defender, executor)?.let { endReason -> return resultWhenLost(attacker.player, endReason) }
             if (defender.board.allShipsSunk) return resultWhenLost(defender.player, ALL_SHIPS_SUNK)
             attacker = defender
         }
@@ -111,11 +108,20 @@ class GameEngine(
         }
     }
 
-    private fun resultWhenLost(loser: Player, reason: GameEndReason) = GameResult(
-        winner = loser.opponent,
-        reason = reason,
-        shotsFired = contestants.mapValues { (_, contestant) -> contestant.shotsFired },
-        fleets = contestants.mapValues { (_, contestant) -> contestant.board.placements },
+    private fun resultWhenLost(loser: Player, endReason: GameEndReason) = GameResult(
+        winner = when (loser) {
+            PLAYER_1 -> PLAYER_2
+            PLAYER_2 -> PLAYER_1
+        },
+        reason = endReason,
+        shotsFired = mapOf(
+            PLAYER_1 to contestant1.shotsFired,
+            PLAYER_2 to contestant2.shotsFired,
+        ),
+        fleets = mapOf(
+            PLAYER_1 to contestant1.board.placements,
+            PLAYER_2 to contestant2.board.placements,
+        ),
     )
 
     private inner class Contestant(val player: Player, val bot: Bot) {
