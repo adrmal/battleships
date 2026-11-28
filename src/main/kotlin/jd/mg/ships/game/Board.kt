@@ -21,20 +21,13 @@ class Board {
     val isFleetComplete: Boolean get() = sizesToPlace.isEmpty()
     val allShipsSunk: Boolean get() = ships.all { it.isSunk }
 
-    /** Returns null when the ship can be placed, otherwise the reason it cannot. */
-    fun placementError(ship: ShipPlacement): String? = when {
-        ship.size !in sizesToPlace -> "no ship of size ${ship.size} left to place"
-        !ship.canJoin(placements) -> "ship $ship is off the board, overlaps or shares an edge with another ship"
-        else -> null
-    }
-
-    fun place(ship: ShipPlacement) {
+    fun placeShip(ship: ShipPlacement) {
         placementError(ship)?.let { throw IllegalArgumentException(it) }
         ships += ShipState(ship)
         sizesToPlace.remove(ship.size)
     }
 
-    fun receiveShot(position: Position): Shot {
+    fun shoot(position: Position): Shot {
         require(position.isOnBoard()) { "Position $position is off the board" }
         val ship = ships.firstOrNull { position in it.cells } ?: return Shot(position, MISS)
         ship.hits += position
@@ -42,6 +35,15 @@ class Board {
             Shot(position, SUNK, ship.placement)
         } else {
             Shot(position, HIT)
+        }
+    }
+
+    /** Returns null when the ship can be placed, otherwise the reason it cannot. */
+    fun placementError(ship: ShipPlacement): String? {
+        return when {
+            ship.size !in sizesToPlace -> "no ship of size ${ship.size} left to place"
+            !ship.canJoin(placements) -> "ship $ship is off the board, overlaps or shares an edge with another ship"
+            else -> null
         }
     }
 

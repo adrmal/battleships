@@ -43,7 +43,7 @@ class Game(
         var attacker = if (Random.nextBoolean()) contestant1 else contestant2
         while (true) {
             val defender = opponentOf(attacker)
-            takeTurn(attacker, defender, executor)?.let { endReason -> return buildGameResult(attacker.player, endReason) }
+            shoot(attacker, defender, executor)?.let { endReason -> return buildGameResult(attacker.player, endReason) }
             if (defender.board.allShipsSunk) {
                 return buildGameResult(defender.player, ALL_SHIPS_SUNK)
             }
@@ -69,7 +69,7 @@ class Game(
                 contestant.registerInvalidMove("rejected ship placement: $error")?.let { return it }
                 continue
             }
-            board.place(ship)
+            board.placeShip(ship)
             contestant.consecutiveInvalidMoves = 0
             listener.onShipPlaced(contestant.player, ship)
         }
@@ -77,7 +77,7 @@ class Game(
     }
 
     /** Returns the reason the attacker lost during the turn, or null when a valid shot was made. */
-    private fun takeTurn(attacker: Contestant, defender: Contestant, executor: MoveExecutor): GameEndReason? {
+    private fun shoot(attacker: Contestant, defender: Contestant, executor: MoveExecutor): GameEndReason? {
         while (true) {
             val available = attacker.availableTargets()
             val outcome = executor.execute { attacker.bot.chooseShot(available) }
@@ -96,7 +96,7 @@ class Game(
 
             attacker.untargetedPositions -= position
             attacker.consecutiveInvalidMoves = 0
-            val shot = defender.board.receiveShot(position)
+            val shot = defender.board.shoot(position)
             listener.onShot(attacker.player, shot)
             if (defender.board.allShipsSunk) {
                 return null
