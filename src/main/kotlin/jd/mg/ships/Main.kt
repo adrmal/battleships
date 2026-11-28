@@ -14,14 +14,20 @@ import java.time.LocalDateTime
  * Plays one game between two instances of [ProbabilityBot] and writes the log to the working directory.
  */
 fun main() {
-    val logFile = Path.of(GameLogger.fileName(LocalDateTime.now()))
-    GameLogger(Files.newBufferedWriter(logFile)).use { gameLogger ->
-        GameEngine(
+    buildGameLogger().use { gameLogger ->
+        val gameEngine = GameEngine(
             player1 = ProbabilityBot(),
             player2 = ProbabilityBot(),
             listener = CompositeGameListener(gameLogger, ConsoleWarnings),
-        ).play()
+        )
+        gameEngine.play()
     }
+}
+
+private fun buildGameLogger(): GameLogger {
+    val logFilePath = Path.of(GameLogger.fileName(LocalDateTime.now()))
+    val logFile = Files.newBufferedWriter(logFilePath)
+    return GameLogger(logFile)
 }
 
 private object ConsoleWarnings : GameListener {
