@@ -10,7 +10,7 @@ import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
-import jd.mg.ships.tournament.api.ShotResult
+import jd.mg.ships.tournament.api.ShotResult.*
 import kotlin.random.Random
 
 /**
@@ -31,9 +31,9 @@ internal class TargetingMap {
     fun record(shot: Shot) {
         if (!shot.position.isOnBoard()) return
         when (shot.result) {
-            ShotResult.MISS -> cells[shot.position.index] = Cell.MISS
-            ShotResult.HIT -> cells[shot.position.index] = Cell.HIT
-            ShotResult.SUNK -> {
+            MISS -> cells[shot.position.index] = Cell.MISS
+            HIT -> cells[shot.position.index] = Cell.HIT
+            SUNK -> {
                 val ship = shot.sunkShip
                 if (ship == null || !ship.fitsOnBoard()) cells[shot.position.index] = Cell.HIT else recordSunk(ship)
             }

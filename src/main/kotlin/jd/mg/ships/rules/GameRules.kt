@@ -1,6 +1,6 @@
 package jd.mg.ships.rules
 
-import jd.mg.ships.tournament.api.Direction
+import jd.mg.ships.tournament.api.Direction.*
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import kotlin.math.abs
@@ -29,8 +29,8 @@ fun Position.orthogonalNeighbors(): List<Position> =
 fun ShipPlacement.cells(): List<Position> =
     (0 until size).map { offset ->
         when (direction) {
-            Direction.HORIZONTAL -> Position(position.x + offset, position.y)
-            Direction.VERTICAL -> Position(position.x, position.y + offset)
+            HORIZONTAL -> Position(position.x + offset, position.y)
+            VERTICAL -> Position(position.x, position.y + offset)
         }
     }
 

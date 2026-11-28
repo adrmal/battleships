@@ -1,5 +1,7 @@
 package jd.mg.ships.game
 
+import jd.mg.ships.game.GameEndReason.*
+import jd.mg.ships.game.Player.*
 import jd.mg.ships.rules.GameRules
 import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.Position
@@ -24,8 +26,8 @@ class GameEngine(
     private val maxConsecutiveInvalidMoves: Int = 3,
 ) {
     private val contestants = mapOf(
-        Player.PLAYER_1 to Contestant(Player.PLAYER_1, player1),
-        Player.PLAYER_2 to Contestant(Player.PLAYER_2, player2),
+        PLAYER_1 to Contestant(PLAYER_1, player1),
+        PLAYER_2 to Contestant(PLAYER_2, player2),
     )
     private var played = false
 
@@ -49,7 +51,7 @@ class GameEngine(
         while (true) {
             val defender = contestants.getValue(attacker.player.opponent)
             takeTurn(attacker, defender, executor)?.let { reason -> return resultWhenLost(attacker.player, reason) }
-            if (defender.board.allShipsSunk) return resultWhenLost(defender.player, GameEndReason.ALL_SHIPS_SUNK)
+            if (defender.board.allShipsSunk) return resultWhenLost(defender.player, ALL_SHIPS_SUNK)
             attacker = defender
         }
     }
@@ -65,7 +67,7 @@ class GameEngine(
                     contestant.registerInvalidMove("placeShip failed: ${outcome.error}")?.let { return it }
                     continue
                 }
-                MoveOutcome.TimedOut -> return GameEndReason.MOVE_TIMEOUT
+                MoveOutcome.TimedOut -> return MOVE_TIMEOUT
             }
             val error = board.placementError(ship)
             if (error != null) {
@@ -90,7 +92,7 @@ class GameEngine(
                     attacker.registerInvalidMove("chooseShot failed: ${outcome.error}")?.let { return it }
                     continue
                 }
-                MoveOutcome.TimedOut -> return GameEndReason.MOVE_TIMEOUT
+                MoveOutcome.TimedOut -> return MOVE_TIMEOUT
             }
             if (position !in attacker.untargetedPositions) {
                 attacker.registerInvalidMove("position $position is not available")?.let { return it }
@@ -106,7 +108,7 @@ class GameEngine(
             when (val notification = executor.execute { attacker.bot.onShotResult(shot) }) {
                 is MoveOutcome.Completed -> Unit
                 is MoveOutcome.Failed -> listener.onWarning(attacker.player, "onShotResult failed: ${notification.error}")
-                MoveOutcome.TimedOut -> return GameEndReason.MOVE_TIMEOUT
+                is MoveOutcome.TimedOut -> return MOVE_TIMEOUT
             }
             return null
         }
@@ -133,7 +135,7 @@ class GameEngine(
         fun registerInvalidMove(message: String): GameEndReason? {
             consecutiveInvalidMoves++
             listener.onWarning(player, message)
-            return GameEndReason.TOO_MANY_INVALID_MOVES.takeIf { consecutiveInvalidMoves >= maxConsecutiveInvalidMoves }
+            return TOO_MANY_INVALID_MOVES.takeIf { consecutiveInvalidMoves >= maxConsecutiveInvalidMoves }
         }
     }
 }

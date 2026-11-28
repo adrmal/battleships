@@ -1,16 +1,17 @@
 package jd.mg.ships.game
 
-import jd.mg.ships.tournament.api.Direction
-import jd.mg.ships.tournament.api.Position
-import jd.mg.ships.tournament.api.ShipPlacement
-import jd.mg.ships.tournament.api.Shot
-import jd.mg.ships.tournament.api.ShotResult
 import java.io.Writer
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import jd.mg.ships.game.Player.*
+import jd.mg.ships.tournament.api.Direction.*
+import jd.mg.ships.tournament.api.Position
+import jd.mg.ships.tournament.api.ShipPlacement
+import jd.mg.ships.tournament.api.Shot
+import jd.mg.ships.tournament.api.ShotResult.*
 
 /**
- * Writes the game log from the perspective of [Player.PLAYER_1]:
+ * Writes the game log from the perspective of [PLAYER_1]:
  * own ship placements, own and enemy shots, the result and finally the enemy fleet.
  */
 class GameLogger(
@@ -18,30 +19,28 @@ class GameLogger(
 ) : GameListener, AutoCloseable {
 
     override fun onShipPlaced(player: Player, ship: ShipPlacement) {
-        if (player == Player.PLAYER_1) {
+        if (player == PLAYER_1) {
             writeLine("place-ship: ${format(ship)}")
         }
     }
 
     override fun onShot(player: Player, shot: Shot) {
-        val event = if (player == Player.PLAYER_1) {
-            "shot"
-        } else {
-            "enemy-shot"
+        val event = when (player) {
+            PLAYER_1 -> "shot"
+            PLAYER_2 -> "enemy-shot"
         }
         writeLine("$event: pos=${format(shot.position)} result=${format(shot)}")
     }
 
     override fun onGameOver(result: GameResult) {
-        val outcome = if (result.winner == Player.PLAYER_1) {
-            "win"
-        } else {
-            "loss"
+        val outcome = when (result.winner) {
+            PLAYER_1 -> "win"
+            PLAYER_2 -> "loss"
         }
-        val shots = result.shotsFired[Player.PLAYER_1] ?: 0
-        val enemyShots = result.shotsFired[Player.PLAYER_2] ?: 0
+        val shots = result.shotsFired[PLAYER_1] ?: 0
+        val enemyShots = result.shotsFired[PLAYER_2] ?: 0
         writeLine("game-over: result=$outcome total-shots=$shots enemy-total-shots=$enemyShots")
-        result.fleets[Player.PLAYER_2].orEmpty().forEach { writeLine("enemy-ship: ${format(it)}") }
+        result.fleets[PLAYER_2].orEmpty().forEach { writeLine("enemy-ship: ${format(it)}") }
         output.flush()
     }
 
@@ -56,8 +55,8 @@ class GameLogger(
 
     private fun format(ship: ShipPlacement): String {
         val direction = when (ship.direction) {
-            Direction.HORIZONTAL -> "horizontal"
-            Direction.VERTICAL -> "vertical"
+            HORIZONTAL -> "horizontal"
+            VERTICAL -> "vertical"
         }
         return "size=${ship.size} pos=${format(ship.position)} dir=$direction"
     }
@@ -68,9 +67,9 @@ class GameLogger(
 
     private fun format(shot: Shot): String {
         return when (shot.result) {
-            ShotResult.MISS -> "miss"
-            ShotResult.HIT -> "hit"
-            ShotResult.SUNK -> "sunk ship-size=${shot.sunkShip?.size}"
+            MISS -> "miss"
+            HIT -> "hit"
+            SUNK -> "sunk ship-size=${shot.sunkShip?.size}"
         }
     }
 
