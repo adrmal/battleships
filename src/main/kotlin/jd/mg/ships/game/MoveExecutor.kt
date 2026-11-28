@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlin.time.Duration
 
-internal sealed interface MoveOutcome<out T> {
+sealed interface MoveOutcome<out T> {
     data class Completed<T>(val value: T) : MoveOutcome<T>
 
     data class Failed(val error: Throwable) : MoveOutcome<Nothing>
@@ -21,7 +21,10 @@ internal sealed interface MoveOutcome<out T> {
  *
  * A bot that never returns cannot block the game or keep the JVM alive.
  */
-internal class MoveExecutor(private val timeLimit: Duration) : AutoCloseable {
+class MoveExecutor(
+    private val timeLimit: Duration,
+) : AutoCloseable {
+
     private val executor: ExecutorService = Executors.newSingleThreadExecutor { task ->
         Thread(task, "bot-move").apply { isDaemon = true }
     }

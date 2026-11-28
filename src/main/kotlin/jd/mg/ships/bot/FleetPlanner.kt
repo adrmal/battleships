@@ -5,7 +5,6 @@ import jd.mg.ships.rules.canJoin
 import jd.mg.ships.rules.fitsOnBoard
 import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.ShipPlacement
-import kotlin.random.Random
 
 /**
  * Plans a complete, random and valid fleet layout and hands it out one ship at a time.
@@ -13,7 +12,7 @@ import kotlin.random.Random
  * The plan is recomputed whenever it stops matching the state reported by the game,
  * e.g. when a proposed ship was rejected.
  */
-internal class FleetPlanner(private val random: Random) {
+class FleetPlanner {
     private var plan: List<ShipPlacement> = emptyList()
     private var lastProposal: ShipPlacement? = null
 
@@ -49,7 +48,7 @@ internal class FleetPlanner(private val random: Random) {
         GameRules.ALL_POSITIONS
             .flatMap { position -> Direction.entries.map { ShipPlacement(size, position, it) } }
             .filter { it.fitsOnBoard() }
-            .shuffled(random)
+            .shuffled()
 
     /** Randomized depth-first search with a node budget, so a single unlucky attempt cannot take long. */
     private inner class Search(private val sizes: List<Int>) {

@@ -11,7 +11,6 @@ import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.*
-import kotlin.random.Random
 
 /**
  * Bot's knowledge of the opponent's board and the shot selection based on it.
@@ -22,7 +21,7 @@ import kotlin.random.Random
  * - a placement covering hit cells is weighted heavily, so unsunk ships are finished first,
  * - a placement must not share an edge with a hit it does not cover, because that hit belongs to another ship.
  */
-internal class TargetingMap {
+class TargetingMap {
     private enum class Cell { UNKNOWN, MISS, HIT, SUNK, EMPTY }
 
     private val cells = Array(BOARD_SIZE * BOARD_SIZE) { Cell.UNKNOWN }
@@ -40,12 +39,12 @@ internal class TargetingMap {
         }
     }
 
-    fun bestShot(availablePositions: List<Position>, random: Random): Position {
+    fun bestShot(availablePositions: List<Position>): Position {
         require(availablePositions.isNotEmpty()) { "No positions available" }
 
         val candidates = availablePositions
             .filter { it.isOnBoard() && cells[it.index] == Cell.UNKNOWN }
-            .ifEmpty { return availablePositions.random(random) }
+            .ifEmpty { return availablePositions.random() }
 
         val hasUnsunkHits = cells.any { it == Cell.HIT }
         var scores = placementScores(requireHit = hasUnsunkHits)
@@ -54,7 +53,7 @@ internal class TargetingMap {
         }
 
         val bestScore = candidates.maxOf { scores[it.index] }
-        return candidates.filter { scores[it.index] == bestScore }.random(random)
+        return candidates.filter { scores[it.index] == bestScore }.random()
     }
 
     private fun recordSunk(ship: ShipPlacement) {

@@ -12,7 +12,7 @@ import jd.mg.ships.tournament.api.ShotResult.*
 /**
  * A player's own board: the ships they placed and the damage taken from the opponent.
  */
-internal class Board {
+class Board {
     private val ships = mutableListOf<ShipState>()
     private val sizesToPlace = GameRules.FLEET_SHIP_SIZES.toMutableList()
 
