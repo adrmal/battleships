@@ -12,7 +12,7 @@ import jd.mg.ships.tournament.api.ShotResult.*
 /**
  * A player's own board: the ships they placed and the damage taken from the opponent.
  */
-internal class FleetBoard {
+internal class Board {
     private val ships = mutableListOf<ShipState>()
     private val sizesToPlace = GameRules.FLEET_SHIP_SIZES.toMutableList()
 
@@ -38,7 +38,11 @@ internal class FleetBoard {
         require(position.isOnBoard()) { "Position $position is off the board" }
         val ship = ships.firstOrNull { position in it.cells } ?: return Shot(position, MISS)
         ship.hits += position
-        return if (ship.isSunk) Shot(position, SUNK, ship.placement) else Shot(position, HIT)
+        return if (ship.isSunk) {
+            Shot(position, SUNK, ship.placement)
+        } else {
+            Shot(position, HIT)
+        }
     }
 
     private class ShipState(val placement: ShipPlacement) {

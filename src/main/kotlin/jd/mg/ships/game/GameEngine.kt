@@ -138,7 +138,7 @@ class GameEngine(
     }
 
     private inner class Contestant(val player: Player, val bot: Bot) {
-        val board = FleetBoard()
+        val board = Board()
         /** Positions on the opponent's board not shot at yet, in row-by-row order. */
         val untargetedPositions: MutableSet<Position> = LinkedHashSet(GameRules.ALL_POSITIONS)
         var consecutiveInvalidMoves = 0
