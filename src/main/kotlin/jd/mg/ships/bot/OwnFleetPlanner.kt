@@ -10,7 +10,7 @@ import jd.mg.ships.tournament.api.ShipPlacement
  * The plan is recomputed whenever it stops matching the state reported by the game,
  * e.g. when a proposed ship was rejected.
  */
-class FleetPlanner {
+class OwnFleetPlanner {
     private var plan: List<ShipPlacement> = emptyList()
     private var lastProposal: ShipPlacement? = null
 
