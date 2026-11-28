@@ -5,14 +5,7 @@ import jd.mg.ships.tournament.api.Shot
 
 enum class Player {
     PLAYER_1,
-    PLAYER_2,
-    ;
-
-    val opponent: Player
-        get() = when (this) {
-            PLAYER_1 -> PLAYER_2
-            PLAYER_2 -> PLAYER_1
-        }
+    PLAYER_2;
 }
 
 enum class GameEndReason {
