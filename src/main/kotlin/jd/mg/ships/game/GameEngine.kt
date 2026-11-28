@@ -14,16 +14,13 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * Rules enforced on top of the board rules:
  * - after an invalid move (rejected ship, unavailable shot position or an exception) the same player tries again,
- * - [maxConsecutiveInvalidMoves] invalid moves in a row lose the game,
- * - a bot call exceeding [moveTimeLimit] loses the game.
+ * - [MAX_CONSECUTIVE_INVALID_MOVES] invalid moves in a row lose the game,
+ * - a bot call exceeding [MOVE_TIME_LIMIT] loses the game.
  */
 class GameEngine(
     player1: Bot,
     player2: Bot,
-    private val listener: GameListener = object : GameListener {},
-    private val random: Random = Random.Default,
-    private val moveTimeLimit: Duration = 500.milliseconds,
-    private val maxConsecutiveInvalidMoves: Int = 3,
+    private val listener: GameListener,
 ) {
     private val contestants = mapOf(
         PLAYER_1 to Contestant(PLAYER_1, player1),
@@ -35,7 +32,7 @@ class GameEngine(
         check(!played) { "A GameEngine plays only one game" }
         played = true
 
-        val result = MoveExecutor(moveTimeLimit).use { executor ->
+        val result = MoveExecutor(MOVE_TIME_LIMIT).use { executor ->
             playGame(executor)
         }
         listener.onGameOver(result)
@@ -47,7 +44,7 @@ class GameEngine(
             placeFleet(contestant, executor)?.let { reason -> return resultWhenLost(contestant.player, reason) }
         }
 
-        var attacker = contestants.getValue(Player.entries.random(random))
+        var attacker = contestants.getValue(Player.entries.random(Random.Default))
         while (true) {
             val defender = contestants.getValue(attacker.player.opponent)
             takeTurn(attacker, defender, executor)?.let { reason -> return resultWhenLost(attacker.player, reason) }
@@ -135,7 +132,12 @@ class GameEngine(
         fun registerInvalidMove(message: String): GameEndReason? {
             consecutiveInvalidMoves++
             listener.onWarning(player, message)
-            return TOO_MANY_INVALID_MOVES.takeIf { consecutiveInvalidMoves >= maxConsecutiveInvalidMoves }
+            return TOO_MANY_INVALID_MOVES.takeIf { consecutiveInvalidMoves >= MAX_CONSECUTIVE_INVALID_MOVES }
         }
+    }
+
+    companion object {
+        private const val MAX_CONSECUTIVE_INVALID_MOVES: Int = 3
+        private val MOVE_TIME_LIMIT: Duration = 500.milliseconds
     }
 }
