@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter
  * Writes the game log from the perspective of [Player.PLAYER_1]:
  * own ship placements, own and enemy shots, the result and finally the enemy fleet.
  */
-class GameLogWriter(
+class GameLogger(
     private val output: Writer,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : GameListener, AutoCloseable {
