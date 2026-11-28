@@ -38,14 +38,16 @@ class GameEngine(
     }
 
     private fun playGame(executor: MoveExecutor): GameResult {
-        placeFleet(contestant1, executor)?.let { endReason -> return resultWhenLost(PLAYER_1, endReason) }
-        placeFleet(contestant2, executor)?.let { endReason -> return resultWhenLost(PLAYER_2, endReason) }
+        placeFleet(contestant1, executor)?.let { endReason -> return buildGameResult(PLAYER_1, endReason) }
+        placeFleet(contestant2, executor)?.let { endReason -> return buildGameResult(PLAYER_2, endReason) }
 
         var attacker = if (Random.nextBoolean()) contestant1 else contestant2
         while (true) {
-            val defender = if (attacker === contestant1) contestant2 else contestant1
-            takeTurn(attacker, defender, executor)?.let { endReason -> return resultWhenLost(attacker.player, endReason) }
-            if (defender.board.allShipsSunk) return resultWhenLost(defender.player, ALL_SHIPS_SUNK)
+            val defender = opponentOf(attacker)
+            takeTurn(attacker, defender, executor)?.let { endReason -> return buildGameResult(attacker.player, endReason) }
+            if (defender.board.allShipsSunk) {
+                return buildGameResult(defender.player, ALL_SHIPS_SUNK)
+            }
             attacker = defender
         }
     }
@@ -97,7 +99,9 @@ class GameEngine(
             attacker.consecutiveInvalidMoves = 0
             val shot = defender.board.receiveShot(position)
             listener.onShot(attacker.player, shot)
-            if (defender.board.allShipsSunk) return null
+            if (defender.board.allShipsSunk) {
+                return null
+            }
 
             when (val notification = executor.execute { attacker.bot.onShotResult(shot) }) {
                 is MoveOutcome.Completed -> Unit
@@ -108,21 +112,30 @@ class GameEngine(
         }
     }
 
-    private fun resultWhenLost(loser: Player, endReason: GameEndReason) = GameResult(
-        winner = when (loser) {
-            PLAYER_1 -> PLAYER_2
-            PLAYER_2 -> PLAYER_1
-        },
-        reason = endReason,
-        shotsFired = mapOf(
-            PLAYER_1 to contestant1.shotsFired,
-            PLAYER_2 to contestant2.shotsFired,
-        ),
-        fleets = mapOf(
-            PLAYER_1 to contestant1.board.placements,
-            PLAYER_2 to contestant2.board.placements,
-        ),
-    )
+    private fun buildGameResult(loser: Player, endReason: GameEndReason): GameResult {
+        return GameResult(
+            winner = when (loser) {
+                PLAYER_1 -> PLAYER_2
+                PLAYER_2 -> PLAYER_1
+            },
+            reason = endReason,
+            shotsFired = mapOf(
+                PLAYER_1 to contestant1.shotsFired,
+                PLAYER_2 to contestant2.shotsFired,
+            ),
+            fleets = mapOf(
+                PLAYER_1 to contestant1.board.placements,
+                PLAYER_2 to contestant2.board.placements,
+            ),
+        )
+    }
+
+    private fun opponentOf(contestant: Contestant): Contestant {
+        return when (contestant.player) {
+            PLAYER_1 -> contestant2
+            PLAYER_2 -> contestant1
+        }
+    }
 
     private inner class Contestant(val player: Player, val bot: Bot) {
         val board = FleetBoard()
