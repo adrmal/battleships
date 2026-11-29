@@ -18,7 +18,7 @@ tasks.test {
 }
 
 application {
-    mainClass = "jd.mg.ships.tournament.MainKt"
+    mainClass = "jd.mg.ships.tournament.main.MainKt"
 }
 
 kotlin {

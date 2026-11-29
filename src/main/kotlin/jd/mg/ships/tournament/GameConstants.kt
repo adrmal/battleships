@@ -1,4 +1,4 @@
-package jd.mg.ships.tournament.game
+package jd.mg.ships.tournament
 
 import jd.mg.ships.tournament.api.Position
 

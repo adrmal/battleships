@@ -1,13 +1,10 @@
-package jd.mg.ships.tournament.bot
+package jd.mg.ships.tournament
 
 import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.*
-import jd.mg.ships.tournament.game.ALL_POSITIONS
-import jd.mg.ships.tournament.game.BOARD_SIZE
-import jd.mg.ships.tournament.game.ALL_SHIP_SIZES
 
 /**
  * Bot's knowledge of the opponent's board and the shot selection based on it.

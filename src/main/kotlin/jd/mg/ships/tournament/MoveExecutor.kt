@@ -1,4 +1,4 @@
-package jd.mg.ships.tournament.game
+package jd.mg.ships.tournament
 
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors

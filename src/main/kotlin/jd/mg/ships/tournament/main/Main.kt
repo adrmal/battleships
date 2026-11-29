@@ -1,8 +1,8 @@
-package jd.mg.ships.tournament
+package jd.mg.ships.tournament.main
 
-import jd.mg.ships.tournament.bot.ProbabilityBot
-import jd.mg.ships.tournament.game.Game
-import jd.mg.ships.tournament.game.GameLogger
+import jd.mg.ships.tournament.ProbabilityBot
+import jd.mg.ships.tournament.Game
+import jd.mg.ships.tournament.GameLogger
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.LocalDateTime

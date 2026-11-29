@@ -1,4 +1,4 @@
-package jd.mg.ships.tournament.game
+package jd.mg.ships.tournament
 
 import java.io.Writer
 import java.time.LocalDateTime
@@ -8,7 +8,7 @@ import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.*
-import jd.mg.ships.tournament.game.Player.*
+import jd.mg.ships.tournament.Player.*
 
 class GameLogger(
     private val output: Writer,

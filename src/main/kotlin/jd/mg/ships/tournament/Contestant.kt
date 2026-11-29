@@ -1,8 +1,8 @@
-package jd.mg.ships.tournament.game
+package jd.mg.ships.tournament
 
 import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.Position
-import jd.mg.ships.tournament.game.GameEndReason.TOO_MANY_INVALID_MOVES
+import jd.mg.ships.tournament.GameEndReason.TOO_MANY_INVALID_MOVES
 
 class Contestant(
     val player: Player,
