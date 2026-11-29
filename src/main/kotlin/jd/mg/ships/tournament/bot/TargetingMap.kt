@@ -24,7 +24,7 @@ class TargetingMap {
     private val cells = Array(BOARD_SIZE * BOARD_SIZE) { Cell.UNKNOWN }
     private val remainingShipSizes = ALL_SHIP_SIZES.toMutableList()
 
-    fun record(shot: Shot) {
+    fun recordShot(shot: Shot) {
         if (!shot.position.isOnBoard()) return
         when (shot.result) {
             MISS -> cells[shot.position.index] = Cell.MISS
@@ -36,7 +36,7 @@ class TargetingMap {
         }
     }
 
-    fun bestShot(availablePositions: List<Position>): Position {
+    fun chooseBestShot(availablePositions: List<Position>): Position {
         require(availablePositions.isNotEmpty()) { "No positions available" }
 
         val candidates = availablePositions

@@ -15,10 +15,10 @@ class ProbabilityBot : Bot {
     }
 
     override fun chooseShot(availablePositions: List<Position>): Position {
-        return targetingMap.bestShot(availablePositions)
+        return targetingMap.chooseBestShot(availablePositions)
     }
 
     override fun onShotResult(shot: Shot) {
-        targetingMap.record(shot)
+        targetingMap.recordShot(shot)
     }
 }
