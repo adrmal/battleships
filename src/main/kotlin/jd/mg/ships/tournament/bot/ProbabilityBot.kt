@@ -8,17 +8,17 @@ import jd.mg.ships.tournament.api.Shot
 class ProbabilityBot : Bot {
 
     private val ownFleetPlanner = OwnFleetPlanner()
-    private val targetingMap = TargetingMap()
+    private val opponentBoard = OpponentBoard()
 
     override fun placeShip(ownFleet: List<ShipPlacement>, remainingShipSizes: List<Int>): ShipPlacement {
         return ownFleetPlanner.nextShip(ownFleet, remainingShipSizes)
     }
 
     override fun chooseShot(availablePositions: List<Position>): Position {
-        return targetingMap.chooseBestShot(availablePositions)
+        return opponentBoard.chooseBestShot(availablePositions)
     }
 
     override fun onShotResult(shot: Shot) {
-        targetingMap.recordShot(shot)
+        opponentBoard.recordShot(shot)
     }
 }

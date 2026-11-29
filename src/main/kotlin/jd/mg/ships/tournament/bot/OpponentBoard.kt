@@ -18,7 +18,7 @@ import jd.mg.ships.tournament.game.Game.Companion.ALL_SHIP_SIZES
  * - a placement covering hit cells is weighted heavily, so unsunk ships are finished first,
  * - a placement must not share an edge with a hit it does not cover, because that hit belongs to another ship.
  */
-class TargetingMap {
+class OpponentBoard {
     private enum class Cell { UNKNOWN, MISS, HIT, SUNK, EMPTY }
 
     private val cells = Array(BOARD_SIZE * BOARD_SIZE) { Cell.UNKNOWN }
