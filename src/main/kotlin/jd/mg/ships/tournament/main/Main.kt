@@ -1,6 +1,6 @@
 package jd.mg.ships.tournament.main
 
-import jd.mg.ships.tournament.ProbabilityBot
+import jd.mg.ships.tournament.BotImpl
 import jd.mg.ships.tournament.Game
 import jd.mg.ships.tournament.GameLogger
 import java.nio.file.Files
@@ -10,8 +10,8 @@ import java.time.LocalDateTime
 fun main() {
     buildGameLogger().use { gameLogger ->
         val game = Game(
-            player1 = ProbabilityBot(),
-            player2 = ProbabilityBot(),
+            player1 = BotImpl(),
+            player2 = BotImpl(),
             gameLogger = gameLogger,
         )
         game.play()

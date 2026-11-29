@@ -5,7 +5,7 @@ import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 
-class ProbabilityBot : Bot {
+class BotImpl : Bot {
 
     private val ownFleetPlanner = OwnFleetPlanner()
     private val opponentBoard = OpponentBoard()
