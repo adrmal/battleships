@@ -1,7 +1,6 @@
 package jd.mg.ships.game
 
 import jd.mg.ships.tournament.api.ShipPlacement
-import jd.mg.ships.tournament.api.Shot
 
 enum class Player {
     PLAYER_1,
