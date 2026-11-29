@@ -20,7 +20,7 @@ class GameLogger(
 
     fun logPlaceShip(player: Player, ship: ShipPlacement) {
         if (player == PLAYER_1) {
-            writeLine("place-ship: ${format(ship)}")
+            log("place-ship: ${format(ship)}")
         }
     }
 
@@ -29,7 +29,7 @@ class GameLogger(
             PLAYER_1 -> "shot"
             PLAYER_2 -> "enemy-shot"
         }
-        writeLine("$event: pos=${format(shot.position)} result=${format(shot)}")
+        log("$event: pos=${format(shot.position)} result=${format(shot)}")
     }
 
     fun logGameOver(result: GameResult) {
@@ -39,16 +39,15 @@ class GameLogger(
         }
         val shots = result.shotsFired[PLAYER_1] ?: 0
         val enemyShots = result.shotsFired[PLAYER_2] ?: 0
-        writeLine("game-over: result=$outcome total-shots=$shots enemy-total-shots=$enemyShots")
-        result.fleets[PLAYER_2].orEmpty().forEach { writeLine("enemy-ship: ${format(it)}") }
-        output.flush()
+        log("game-over: result=$outcome total-shots=$shots enemy-total-shots=$enemyShots")
+        result.fleets[PLAYER_2].orEmpty().forEach { log("enemy-ship: ${format(it)}") }
     }
 
     override fun close() {
         output.close()
     }
 
-    private fun writeLine(text: String) {
+    private fun log(text: String) {
         val time = LocalDateTime.now().format(TIME_FORMAT)
         output.write("$time $text\n")
     }
