@@ -8,14 +8,6 @@ import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-/**
- * Plays a single game of battleships between two bots.
- *
- * Rules enforced on top of the board rules:
- * - after an invalid move (rejected ship, unavailable shot position or an exception) the same player tries again,
- * - [MAX_CONSECUTIVE_INVALID_MOVES] invalid moves in a row lose the game,
- * - a bot call exceeding [MOVE_TIME_LIMIT] loses the game.
- */
 class Game(
     player1: Bot,
     player2: Bot,
@@ -32,20 +24,20 @@ class Game(
         val gameResult = MoveExecutor(MOVE_TIME_LIMIT).use { executor ->
             playGame(executor)
         }
-        gameLogger.logGameOver(gameResult)
+        gameLogger.logGameOver(gameResult, contestant1, contestant2)
         return gameResult
     }
 
     private fun playGame(executor: MoveExecutor): GameResult {
-        placeFleet(contestant1, executor)?.let { endReason -> return buildGameResult(PLAYER_1, endReason) }
-        placeFleet(contestant2, executor)?.let { endReason -> return buildGameResult(PLAYER_2, endReason) }
+        placeFleet(contestant1, executor)?.let { endReason -> return GameResult(winner = contestant2, reason = endReason) }
+        placeFleet(contestant2, executor)?.let { endReason -> return GameResult(winner = contestant1, reason = endReason) }
 
         var attacker = if (Random.nextBoolean()) contestant1 else contestant2
         while (true) {
             val defender = opponentOf(attacker)
-            shoot(attacker, defender, executor)?.let { endReason -> return buildGameResult(attacker.player, endReason) }
+            shoot(attacker, defender, executor)?.let { endReason -> return GameResult(winner = defender, reason = endReason) }
             if (defender.board.allShipsSunk) {
-                return buildGameResult(defender.player, ALL_SHIPS_SUNK)
+                return GameResult(winner = attacker, reason = ALL_SHIPS_SUNK)
             }
             attacker = defender
         }
@@ -71,7 +63,7 @@ class Game(
             return contestant.registerInvalidMove()
         }
         board.placeShip(ship)
-        contestant.consecutiveInvalidMoves = 0
+        contestant.resetInvalidMoves()
         gameLogger.logPlaceShip(contestant.player, ship)
         return null
     }
@@ -79,7 +71,7 @@ class Game(
     /** Returns the reason the attacker lost during the turn, or null when a valid shot was made. */
     private fun shoot(attacker: Contestant, defender: Contestant, executor: MoveExecutor): GameEndReason? {
         while (true) {
-            val available = attacker.availableTargets()
+            val available = attacker.getAvailableOpponentPositions()
             val outcome = executor.execute { attacker.bot.chooseShot(available) }
             val position = when (outcome) {
                 is MoveOutcome.Completed -> outcome.value
@@ -89,13 +81,13 @@ class Game(
                 }
                 MoveOutcome.TimedOut -> return MOVE_TIMEOUT
             }
-            if (position !in attacker.untargetedPositions) {
+            if (position !in attacker.getAvailableOpponentPositions()) {
                 attacker.registerInvalidMove()?.let { return it }
                 continue
             }
 
-            attacker.untargetedPositions -= position
-            attacker.consecutiveInvalidMoves = 0
+            attacker.shoot(position)
+            attacker.resetInvalidMoves()
             val shot = defender.board.shoot(position)
             gameLogger.logShot(attacker.player, shot)
             if (defender.board.allShipsSunk) {
@@ -110,24 +102,6 @@ class Game(
         }
     }
 
-    private fun buildGameResult(loser: Player, endReason: GameEndReason): GameResult {
-        return GameResult(
-            winner = when (loser) {
-                PLAYER_1 -> PLAYER_2
-                PLAYER_2 -> PLAYER_1
-            },
-            reason = endReason,
-            shotsFired = mapOf(
-                PLAYER_1 to contestant1.shotsFired,
-                PLAYER_2 to contestant2.shotsFired,
-            ),
-            fleets = mapOf(
-                PLAYER_1 to contestant1.board.placements,
-                PLAYER_2 to contestant2.board.placements,
-            ),
-        )
-    }
-
     private fun opponentOf(contestant: Contestant): Contestant {
         return when (contestant.player) {
             PLAYER_1 -> contestant2
@@ -135,28 +109,21 @@ class Game(
         }
     }
 
-    private class Contestant(val player: Player, val bot: Bot) {
-        val board = Board()
-        /** Positions on the opponent's board not shot at yet, in row-by-row order. */
-        val untargetedPositions: MutableSet<Position> = LinkedHashSet(ALL_POSITIONS)
-        var consecutiveInvalidMoves = 0
-
-        val shotsFired: Int get() = ALL_POSITIONS.size - untargetedPositions.size
-
-        fun availableTargets(): List<Position> = untargetedPositions.toList()
-
-        /** Records an invalid move; returns the loss reason when the limit has been reached. */
-        fun registerInvalidMove(): GameEndReason? {
-            consecutiveInvalidMoves++
-            return TOO_MANY_INVALID_MOVES.takeIf { consecutiveInvalidMoves >= MAX_CONSECUTIVE_INVALID_MOVES }
-        }
-    }
-
     companion object {
         const val BOARD_SIZE = 10
         val ALL_SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
         val ALL_POSITIONS: List<Position> = (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
-        private const val MAX_CONSECUTIVE_INVALID_MOVES: Int = 3
         private val MOVE_TIME_LIMIT: Duration = 500.milliseconds
     }
+}
+
+data class GameResult(
+    val winner: Contestant,
+    val reason: GameEndReason,
+)
+
+enum class GameEndReason {
+    ALL_SHIPS_SUNK,
+    TOO_MANY_INVALID_MOVES,
+    MOVE_TIMEOUT,
 }

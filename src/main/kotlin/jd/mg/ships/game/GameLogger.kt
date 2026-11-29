@@ -32,15 +32,15 @@ class GameLogger(
         log("$event: pos=${format(shot.position)} result=${format(shot)}")
     }
 
-    fun logGameOver(result: GameResult) {
-        val outcome = when (result.winner) {
+    fun logGameOver(result: GameResult, contestant1: Contestant, contestant2: Contestant) {
+        val outcome = when (result.winner.player) {
             PLAYER_1 -> "win"
             PLAYER_2 -> "loss"
         }
-        val shots = result.shotsFired[PLAYER_1] ?: 0
-        val enemyShots = result.shotsFired[PLAYER_2] ?: 0
+        val shots = contestant1.getShotsFired()
+        val enemyShots = contestant2.getShotsFired()
         log("game-over: result=$outcome total-shots=$shots enemy-total-shots=$enemyShots")
-        result.fleets[PLAYER_2].orEmpty().forEach { log("enemy-ship: ${format(it)}") }
+        contestant2.board.placements.forEach { log("enemy-ship: ${format(it)}") }
     }
 
     override fun close() {
