@@ -16,15 +16,15 @@ import jd.mg.ships.tournament.api.ShotResult.*
  */
 class GameLogger(
     private val output: Writer,
-) : GameListener, AutoCloseable {
+) : AutoCloseable {
 
-    override fun onShipPlaced(player: Player, ship: ShipPlacement) {
+    fun logPlaceShip(player: Player, ship: ShipPlacement) {
         if (player == PLAYER_1) {
             writeLine("place-ship: ${format(ship)}")
         }
     }
 
-    override fun onShot(player: Player, shot: Shot) {
+    fun logShot(player: Player, shot: Shot) {
         val event = when (player) {
             PLAYER_1 -> "shot"
             PLAYER_2 -> "enemy-shot"
@@ -32,7 +32,7 @@ class GameLogger(
         writeLine("$event: pos=${format(shot.position)} result=${format(shot)}")
     }
 
-    override fun onGameOver(result: GameResult) {
+    fun logGameOver(result: GameResult) {
         val outcome = when (result.winner) {
             PLAYER_1 -> "win"
             PLAYER_2 -> "loss"

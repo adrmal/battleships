@@ -19,7 +19,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class Game(
     player1: Bot,
     player2: Bot,
-    private val listener: GameListener,
+    private val gameLogger: GameLogger,
 ) {
     private val contestant1 = Contestant(PLAYER_1, player1)
     private val contestant2 = Contestant(PLAYER_2, player2)
@@ -32,7 +32,7 @@ class Game(
         val gameResult = MoveExecutor(MOVE_TIME_LIMIT).use { executor ->
             playGame(executor)
         }
-        listener.onGameOver(gameResult)
+        gameLogger.logGameOver(gameResult)
         return gameResult
     }
 
@@ -64,16 +64,15 @@ class Game(
         val outcome = executor.execute { contestant.bot.placeShip(board.placements, board.remainingShipSizes) }
         val ship = when (outcome) {
             is MoveOutcome.Completed -> outcome.value
-            is MoveOutcome.Failed -> return contestant.registerInvalidMove("placeShip failed: ${outcome.error}")
+            is MoveOutcome.Failed -> return contestant.registerInvalidMove()
             MoveOutcome.TimedOut -> return MOVE_TIMEOUT
         }
-        val error = board.placementError(ship)
-        if (error != null) {
-            return contestant.registerInvalidMove("rejected ship placement: $error")
+        if (board.placementError(ship) != null) {
+            return contestant.registerInvalidMove()
         }
         board.placeShip(ship)
         contestant.consecutiveInvalidMoves = 0
-        listener.onShipPlaced(contestant.player, ship)
+        gameLogger.logPlaceShip(contestant.player, ship)
         return null
     }
 
@@ -85,27 +84,26 @@ class Game(
             val position = when (outcome) {
                 is MoveOutcome.Completed -> outcome.value
                 is MoveOutcome.Failed -> {
-                    attacker.registerInvalidMove("chooseShot failed: ${outcome.error}")?.let { return it }
+                    attacker.registerInvalidMove()?.let { return it }
                     continue
                 }
                 MoveOutcome.TimedOut -> return MOVE_TIMEOUT
             }
             if (position !in attacker.untargetedPositions) {
-                attacker.registerInvalidMove("position $position is not available")?.let { return it }
+                attacker.registerInvalidMove()?.let { return it }
                 continue
             }
 
             attacker.untargetedPositions -= position
             attacker.consecutiveInvalidMoves = 0
             val shot = defender.board.shoot(position)
-            listener.onShot(attacker.player, shot)
+            gameLogger.logShot(attacker.player, shot)
             if (defender.board.allShipsSunk) {
                 return null
             }
 
-            when (val notification = executor.execute { attacker.bot.onShotResult(shot) }) {
-                is MoveOutcome.Completed -> Unit
-                is MoveOutcome.Failed -> listener.onWarning(attacker.player, "onShotResult failed: ${notification.error}")
+            when (executor.execute { attacker.bot.onShotResult(shot) }) {
+                is MoveOutcome.Completed, is MoveOutcome.Failed -> Unit
                 is MoveOutcome.TimedOut -> return MOVE_TIMEOUT
             }
             return null
@@ -137,7 +135,7 @@ class Game(
         }
     }
 
-    private inner class Contestant(val player: Player, val bot: Bot) {
+    private class Contestant(val player: Player, val bot: Bot) {
         val board = Board()
         /** Positions on the opponent's board not shot at yet, in row-by-row order. */
         val untargetedPositions: MutableSet<Position> = LinkedHashSet(ALL_POSITIONS)
@@ -148,9 +146,8 @@ class Game(
         fun availableTargets(): List<Position> = untargetedPositions.toList()
 
         /** Records an invalid move; returns the loss reason when the limit has been reached. */
-        fun registerInvalidMove(message: String): GameEndReason? {
+        fun registerInvalidMove(): GameEndReason? {
             consecutiveInvalidMoves++
-            listener.onWarning(player, message)
             return TOO_MANY_INVALID_MOVES.takeIf { consecutiveInvalidMoves >= MAX_CONSECUTIVE_INVALID_MOVES }
         }
     }
