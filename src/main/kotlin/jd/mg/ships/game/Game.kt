@@ -154,14 +154,8 @@ class Game(
 
     companion object {
         const val BOARD_SIZE = 10
-
-        /** Sizes of all ships in a complete fleet, largest first. */
-        val FLEET_SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
-
-        /** Every position on the board, ordered row by row. */
-        val ALL_POSITIONS: List<Position> =
-            (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
-
+        val ALL_SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
+        val ALL_POSITIONS: List<Position> = (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
         private const val MAX_CONSECUTIVE_INVALID_MOVES: Int = 3
         private val MOVE_TIME_LIMIT: Duration = 500.milliseconds
     }

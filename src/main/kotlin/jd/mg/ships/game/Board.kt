@@ -3,7 +3,7 @@ package jd.mg.ships.game
 import jd.mg.ships.bot.canJoin
 import jd.mg.ships.bot.cells
 import jd.mg.ships.bot.isOnBoard
-import jd.mg.ships.game.Game.Companion.FLEET_SHIP_SIZES
+import jd.mg.ships.game.Game.Companion.ALL_SHIP_SIZES
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
@@ -14,7 +14,7 @@ import jd.mg.ships.tournament.api.ShotResult.*
  */
 class Board {
     private val ships = mutableListOf<ShipState>()
-    private val sizesToPlace = FLEET_SHIP_SIZES.toMutableList()
+    private val sizesToPlace = ALL_SHIP_SIZES.toMutableList()
 
     val placements: List<ShipPlacement> get() = ships.map { it.placement }
     val remainingShipSizes: List<Int> get() = sizesToPlace.toList()
