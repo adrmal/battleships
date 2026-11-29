@@ -1,9 +1,9 @@
-package jd.mg.ships.bot
+package jd.mg.ships.tournament.bot
 
-import jd.mg.ships.game.Game.Companion.BOARD_SIZE
 import jd.mg.ships.tournament.api.Direction.*
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
+import jd.mg.ships.tournament.game.Game.Companion.BOARD_SIZE
 import kotlin.math.abs
 
 fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE

@@ -1,8 +1,8 @@
-package jd.mg.ships.bot
+package jd.mg.ships.tournament.bot
 
-import jd.mg.ships.game.Game.Companion.ALL_POSITIONS
 import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.ShipPlacement
+import jd.mg.ships.tournament.game.Game.Companion.ALL_POSITIONS
 
 /**
  * Plans a complete, random and valid fleet layout and hands it out one ship at a time.

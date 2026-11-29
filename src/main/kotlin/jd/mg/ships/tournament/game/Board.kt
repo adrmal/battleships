@@ -1,13 +1,13 @@
-package jd.mg.ships.game
+package jd.mg.ships.tournament.game
 
-import jd.mg.ships.bot.canJoin
-import jd.mg.ships.bot.cells
-import jd.mg.ships.bot.isOnBoard
-import jd.mg.ships.game.Game.Companion.ALL_SHIP_SIZES
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.*
+import jd.mg.ships.tournament.bot.canJoin
+import jd.mg.ships.tournament.bot.cells
+import jd.mg.ships.tournament.bot.isOnBoard
+import jd.mg.ships.tournament.game.Game.Companion.ALL_SHIP_SIZES
 
 /**
  * A player's own board: the ships they placed and the damage taken from the opponent.

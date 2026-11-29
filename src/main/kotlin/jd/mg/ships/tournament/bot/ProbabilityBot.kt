@@ -1,4 +1,4 @@
-package jd.mg.ships.bot
+package jd.mg.ships.tournament.bot
 
 import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.Position

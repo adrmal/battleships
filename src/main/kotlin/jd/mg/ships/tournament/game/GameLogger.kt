@@ -1,14 +1,14 @@
-package jd.mg.ships.game
+package jd.mg.ships.tournament.game
 
 import java.io.Writer
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import jd.mg.ships.game.Player.*
 import jd.mg.ships.tournament.api.Direction.*
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.*
+import jd.mg.ships.tournament.game.Player.*
 
 /**
  * Writes the game log from the perspective of [PLAYER_1]:

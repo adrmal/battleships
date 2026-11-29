@@ -1,9 +1,9 @@
-package jd.mg.ships.game
+package jd.mg.ships.tournament.game
 
-import jd.mg.ships.game.GameEndReason.*
-import jd.mg.ships.game.Player.*
 import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.Position
+import jd.mg.ships.tournament.game.GameEndReason.*
+import jd.mg.ships.tournament.game.Player.*
 import kotlin.random.Random
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
