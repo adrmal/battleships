@@ -43,7 +43,6 @@ class Game(
         }
     }
 
-    /** Returns the reason the contestant lost while placing ships, or null when the fleet is complete. */
     private fun placeFleet(contestant: Contestant, executor: MoveExecutor): GameEndReason? {
         while (!contestant.board.isFleetComplete) {
             placeShip(contestant, executor)?.let { return it }
@@ -68,7 +67,6 @@ class Game(
         return null
     }
 
-    /** Returns the reason the attacker lost during the turn, or null when a valid shot was made. */
     private fun shoot(attacker: Contestant, defender: Contestant, executor: MoveExecutor): GameEndReason? {
         while (true) {
             val available = attacker.getAvailableOpponentPositions()

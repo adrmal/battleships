@@ -10,10 +10,6 @@ import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.*
 import jd.mg.ships.tournament.game.Player.*
 
-/**
- * Writes the game log from the perspective of [PLAYER_1]:
- * own ship placements, own and enemy shots, the result and finally the enemy fleet.
- */
 class GameLogger(
     private val output: Writer,
 ) : AutoCloseable {

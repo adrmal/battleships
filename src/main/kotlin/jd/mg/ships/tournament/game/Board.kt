@@ -9,9 +9,6 @@ import jd.mg.ships.tournament.bot.cells
 import jd.mg.ships.tournament.bot.isOnBoard
 import jd.mg.ships.tournament.game.Game.Companion.ALL_SHIP_SIZES
 
-/**
- * A player's own board: the ships they placed and the damage taken from the opponent.
- */
 class Board {
     private val ships = mutableListOf<ShipState>()
     private val sizesToPlace = ALL_SHIP_SIZES.toMutableList()
@@ -38,7 +35,6 @@ class Board {
         }
     }
 
-    /** Returns null when the ship can be placed, otherwise the reason it cannot. */
     fun placementError(ship: ShipPlacement): String? {
         return when {
             ship.size !in sizesToPlace -> "no ship of size ${ship.size} left to place"
