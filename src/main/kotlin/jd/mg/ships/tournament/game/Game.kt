@@ -1,7 +1,6 @@
 package jd.mg.ships.tournament.game
 
 import jd.mg.ships.tournament.api.Bot
-import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.game.GameEndReason.*
 import jd.mg.ships.tournament.game.Player.*
 import kotlin.random.Random
@@ -108,9 +107,6 @@ class Game(
     }
 
     companion object {
-        const val BOARD_SIZE = 10
-        val ALL_SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
-        val ALL_POSITIONS: List<Position> = (0 until BOARD_SIZE).flatMap { y -> (0 until BOARD_SIZE).map { x -> Position(x, y) } }
         private val MOVE_TIME_LIMIT: Duration = 500.milliseconds
     }
 }

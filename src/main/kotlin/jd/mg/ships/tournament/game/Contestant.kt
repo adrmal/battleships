@@ -2,7 +2,6 @@ package jd.mg.ships.tournament.game
 
 import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.Position
-import jd.mg.ships.tournament.game.Game.Companion.ALL_POSITIONS
 import jd.mg.ships.tournament.game.GameEndReason.TOO_MANY_INVALID_MOVES
 
 class Contestant(

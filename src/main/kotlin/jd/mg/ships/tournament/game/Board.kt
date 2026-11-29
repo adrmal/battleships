@@ -7,7 +7,6 @@ import jd.mg.ships.tournament.api.ShotResult.*
 import jd.mg.ships.tournament.bot.canJoin
 import jd.mg.ships.tournament.bot.cells
 import jd.mg.ships.tournament.bot.isOnBoard
-import jd.mg.ships.tournament.game.Game.Companion.ALL_SHIP_SIZES
 
 class Board {
     private val ships = mutableListOf<ShipState>()

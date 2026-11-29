@@ -3,13 +3,13 @@ package jd.mg.ships.tournament.bot
 import jd.mg.ships.tournament.api.Direction.*
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
-import jd.mg.ships.tournament.game.Game.Companion.BOARD_SIZE
+import jd.mg.ships.tournament.game.BOARD_SIZE
 import kotlin.math.abs
 
 fun Position.isOnBoard(): Boolean = x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
 
-/** Positions sharing an edge with this one that lie on the board. */
-fun Position.orthogonalNeighbors(): List<Position> =
+/** Positions sharing an edge with this one. */
+fun Position.getNeighbors(): List<Position> =
     listOf(Position(x - 1, y), Position(x + 1, y), Position(x, y - 1), Position(x, y + 1)).filter { it.isOnBoard() }
 
 /** Positions covered by the ship, starting from its first cell. */

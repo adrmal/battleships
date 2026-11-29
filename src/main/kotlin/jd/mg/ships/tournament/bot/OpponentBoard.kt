@@ -5,9 +5,9 @@ import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.*
-import jd.mg.ships.tournament.game.Game.Companion.ALL_POSITIONS
-import jd.mg.ships.tournament.game.Game.Companion.BOARD_SIZE
-import jd.mg.ships.tournament.game.Game.Companion.ALL_SHIP_SIZES
+import jd.mg.ships.tournament.game.ALL_POSITIONS
+import jd.mg.ships.tournament.game.BOARD_SIZE
+import jd.mg.ships.tournament.game.ALL_SHIP_SIZES
 
 /**
  * Bot's knowledge of the opponent's board and the shot selection based on it.
@@ -57,7 +57,7 @@ class OpponentBoard {
         val shipCells = ship.cells()
         shipCells.forEach { cells[it.index] = Cell.SUNK }
         shipCells
-            .flatMap { it.orthogonalNeighbors() }
+            .flatMap { it.getNeighbors() }
             .filter { cells[it.index] == Cell.UNKNOWN }
             .forEach { cells[it.index] = Cell.EMPTY }
         remainingShipSizes.remove(ship.size)
@@ -106,7 +106,7 @@ class OpponentBoard {
                     .filter { it.fitsOnBoard() }
                     .map { ship ->
                         val shipCells = ship.cells()
-                        val border = shipCells.flatMap { it.orthogonalNeighbors() }.distinct() - shipCells.toSet()
+                        val border = shipCells.flatMap { it.getNeighbors() }.distinct() - shipCells.toSet()
                         IndexedPlacement(
                             cells = shipCells.map { it.index }.toIntArray(),
                             border = border.map { it.index }.toIntArray(),
