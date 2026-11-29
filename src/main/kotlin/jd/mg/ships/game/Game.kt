@@ -64,7 +64,7 @@ class Game(
         val outcome = executor.execute { contestant.bot.placeShip(board.placements, board.remainingShipSizes) }
         val ship = when (outcome) {
             is MoveOutcome.Completed -> outcome.value
-            is MoveOutcome.Failed -> return contestant.registerInvalidMove()
+            MoveOutcome.Failed -> return contestant.registerInvalidMove()
             MoveOutcome.TimedOut -> return MOVE_TIMEOUT
         }
         if (board.placementError(ship) != null) {
@@ -83,7 +83,7 @@ class Game(
             val outcome = executor.execute { attacker.bot.chooseShot(available) }
             val position = when (outcome) {
                 is MoveOutcome.Completed -> outcome.value
-                is MoveOutcome.Failed -> {
+                MoveOutcome.Failed -> {
                     attacker.registerInvalidMove()?.let { return it }
                     continue
                 }
@@ -103,8 +103,8 @@ class Game(
             }
 
             when (executor.execute { attacker.bot.onShotResult(shot) }) {
-                is MoveOutcome.Completed, is MoveOutcome.Failed -> Unit
-                is MoveOutcome.TimedOut -> return MOVE_TIMEOUT
+                is MoveOutcome.Completed, MoveOutcome.Failed -> Unit
+                MoveOutcome.TimedOut -> return MOVE_TIMEOUT
             }
             return null
         }
