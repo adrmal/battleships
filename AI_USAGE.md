@@ -2,7 +2,7 @@ Agent: Claude Code
 
 LLM: Claude Opus 5.5
 
-Na początek stworzyłem ręcznie pusty projekt gradle'owy i umieściłem w nim kopię pliku `zadanie-rekrutacyjne.md`, z której wyciąłem fragmenty niepotrzebne agentowi (m. in. sekcje "Kontekst", "Jak oddać zadanie", "FAQ" oraz wszelkie informacje o plikach README.md i AI_USAGE.md), aby nie zaciemniać obrazu tego, co ma zrobić agent (ma napisać kod, stworzenie plików .md i wypchnięcie zmian do repozytorium to moje zadanie).
+Na początek stworzyłem ręcznie pusty projekt gradle'owy i umieściłem w nim kopię pliku `zadanie-rekrutacyjne.md`, z której wyciąłem fragmenty niepotrzebne agentowi (m. in. sekcje "Kontekst", "Jak oddać zadanie", "FAQ" oraz wszelkie informacje o plikach `README.md` i `AI_USAGE.md`), aby nie zaciemniać obrazu tego, co ma zrobić agent (ma napisać kod, stworzenie plików .md i wypchnięcie zmian do repozytorium to moje zadanie).
 
 Potem przekazałem agentowi plik z instrukcją i poprosiłem o jej wykonanie:
 ```
