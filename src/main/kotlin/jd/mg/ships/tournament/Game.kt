@@ -3,6 +3,7 @@ package jd.mg.ships.tournament
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
+import jd.mg.ships.tournament.api.ShotResult
 
 data class Player(
     val id: String,
@@ -18,7 +19,14 @@ data class Board(
 
     val availablePositions: List<Position> = ALL_BOARD_POSITIONS - shots.map { it.position }
     val allShipsPlaced: Boolean = ships.size == ALL_SHIP_SIZES.size
+    val allShipsSunk: Boolean = allShipsPlaced && shots.count { it.result == ShotResult.SUNK } == ships.size
 }
+
+sealed class InvalidMoveException(message: String) : RuntimeException(message)
+
+class InvalidPlacementException(message: String) : InvalidMoveException(message)
+
+class InvalidShotException(message: String) : InvalidMoveException(message)
 
 const val BOARD_SIZE = 10
 val ALL_BOARD_POSITIONS: List<Position> = (0 until BOARD_SIZE).flatMap { y ->

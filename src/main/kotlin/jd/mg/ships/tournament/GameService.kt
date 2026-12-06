@@ -24,6 +24,6 @@ class GameService(
     fun shoot(player: Player): Shot {
         val opponentBoard = boardService.getBoard(player.opponentBoardId)
         val shotPosition = bot.chooseShot(opponentBoard.availablePositions)
-        return boardService.shoot(shotPosition)
+        return boardService.shoot(shotPosition, opponentBoard.id)
     }
 }
