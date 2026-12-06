@@ -1,10 +1,12 @@
 package jd.mg.ships.tournament
 
-import jd.mg.ships.tournament.api.Direction
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult
+import jd.mg.ships.tournament.bot.cells
+import jd.mg.ships.tournament.bot.edgeNeighbours
+import jd.mg.ships.tournament.bot.isOnBoard
 
 class BoardService(
     private val boardRepository: BoardRepository,
@@ -51,7 +53,7 @@ class BoardService(
         if (cells.any { !it.isOnBoard() }) {
             throw InvalidPlacementException("Ship $ship does not fit on the board")
         }
-        val blockedCells = board.ships.flatMap { it.cells() }.flatMap { it.withEdgeNeighbours() }.toSet()
+        val blockedCells = board.ships.flatMap { it.cells() }.flatMap { listOf(it) + it.edgeNeighbours() }.toSet()
         if (cells.any { it in blockedCells }) {
             throw InvalidPlacementException("Ship $ship overlaps or shares an edge with another ship")
         }
@@ -68,27 +70,4 @@ class BoardService(
             throw InvalidShotException("Position $position has already been shot")
         }
     }
-}
-
-private fun ShipPlacement.cells(): List<Position> {
-    return (0 until size).map { offset ->
-        when (direction) {
-            Direction.HORIZONTAL -> Position(position.x + offset, position.y)
-            Direction.VERTICAL -> Position(position.x, position.y + offset)
-        }
-    }
-}
-
-private fun Position.isOnBoard(): Boolean {
-    return x in 0 until BOARD_SIZE && y in 0 until BOARD_SIZE
-}
-
-private fun Position.withEdgeNeighbours(): List<Position> {
-    return listOf(
-        this,
-        Position(x - 1, y),
-        Position(x + 1, y),
-        Position(x, y - 1),
-        Position(x, y + 1),
-    )
 }

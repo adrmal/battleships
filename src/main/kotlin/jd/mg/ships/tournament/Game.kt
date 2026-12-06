@@ -1,5 +1,6 @@
 package jd.mg.ships.tournament
 
+import jd.mg.ships.tournament.api.Bot
 import jd.mg.ships.tournament.api.Position
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
@@ -9,7 +10,20 @@ data class Player(
     val id: String,
     val ownBoardId: String,
     val opponentBoardId: String,
+    val bot: Bot,
 )
+
+data class GameResult(
+    val winner: Player,
+    val loser: Player,
+    val reason: GameEndReason,
+)
+
+enum class GameEndReason {
+    ALL_SHIPS_SUNK,
+    INVALID_MOVES,
+    MOVE_TIMEOUT,
+}
 
 data class Board(
     val id: String,
@@ -35,3 +49,4 @@ val ALL_BOARD_POSITIONS: List<Position> = (0 until BOARD_SIZE).flatMap { y ->
     }
 }
 val ALL_SHIP_SIZES: List<Int> = listOf(5, 4, 4, 3, 3, 3, 2, 2, 2, 2)
+const val MAX_CONSECUTIVE_INVALID_MOVES = 3
