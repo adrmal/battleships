@@ -8,6 +8,7 @@ import jd.mg.ships.tournament.api.Shot
 import jd.mg.ships.tournament.api.ShotResult.HIT
 import jd.mg.ships.tournament.api.ShotResult.MISS
 import jd.mg.ships.tournament.api.ShotResult.SUNK
+import java.io.StringWriter
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -17,7 +18,7 @@ import org.junit.jupiter.api.Test
 
 class GameLoggerTest {
 
-    private val logWriter = InMemoryLogWriter()
+    private val logWriter = StringWriter()
     private val clock = MutableClock(Instant.parse("2026-11-19T19:59:48.680Z"), ZoneOffset.UTC)
     private val gameLogger = GameLogger(logWriter, clock)
 
@@ -25,77 +26,77 @@ class GameLoggerTest {
     fun `logs placed ship`() {
         gameLogger.logPlacedShip(ShipPlacement(5, Position(9, 3), VERTICAL))
 
-        assertEquals(listOf("19:59:48.680 place-ship: size=5 pos=(9,3) dir=vertical"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 place-ship: size=5 pos=(9,3) dir=vertical"), loggedLines())
     }
 
     @Test
     fun `logs horizontal placed ship`() {
         gameLogger.logPlacedShip(ShipPlacement(4, Position(0, 6), HORIZONTAL))
 
-        assertEquals(listOf("19:59:48.680 place-ship: size=4 pos=(0,6) dir=horizontal"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 place-ship: size=4 pos=(0,6) dir=horizontal"), loggedLines())
     }
 
     @Test
     fun `logs enemy ship`() {
         gameLogger.logEnemyShip(ShipPlacement(3, Position(0, 7), VERTICAL))
 
-        assertEquals(listOf("19:59:48.680 enemy-ship: size=3 pos=(0,7) dir=vertical"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 enemy-ship: size=3 pos=(0,7) dir=vertical"), loggedLines())
     }
 
     @Test
     fun `logs missed shot`() {
         gameLogger.logShot(Shot(Position(0, 2), MISS))
 
-        assertEquals(listOf("19:59:48.680 shot: pos=(0,2) result=miss"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 shot: pos=(0,2) result=miss"), loggedLines())
     }
 
     @Test
     fun `logs hit shot`() {
         gameLogger.logShot(Shot(Position(7, 2), HIT))
 
-        assertEquals(listOf("19:59:48.680 shot: pos=(7,2) result=hit"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 shot: pos=(7,2) result=hit"), loggedLines())
     }
 
     @Test
     fun `logs sunk shot with ship size`() {
         gameLogger.logShot(Shot(Position(2, 5), SUNK, ShipPlacement(5, Position(0, 5), HORIZONTAL)))
 
-        assertEquals(listOf("19:59:48.680 shot: pos=(2,5) result=sunk ship-size=5"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 shot: pos=(2,5) result=sunk ship-size=5"), loggedLines())
     }
 
     @Test
     fun `logs missed enemy shot`() {
         gameLogger.logEnemyShot(Shot(Position(5, 4), MISS))
 
-        assertEquals(listOf("19:59:48.680 enemy-shot: pos=(5,4) result=miss"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 enemy-shot: pos=(5,4) result=miss"), loggedLines())
     }
 
     @Test
     fun `logs hit enemy shot`() {
         gameLogger.logEnemyShot(Shot(Position(5, 5), HIT))
 
-        assertEquals(listOf("19:59:48.680 enemy-shot: pos=(5,5) result=hit"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 enemy-shot: pos=(5,5) result=hit"), loggedLines())
     }
 
     @Test
     fun `logs sunk enemy shot with ship size`() {
         gameLogger.logEnemyShot(Shot(Position(7, 5), SUNK, ShipPlacement(4, Position(4, 5), HORIZONTAL)))
 
-        assertEquals(listOf("19:59:48.680 enemy-shot: pos=(7,5) result=sunk ship-size=4"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 enemy-shot: pos=(7,5) result=sunk ship-size=4"), loggedLines())
     }
 
     @Test
     fun `logs won game`() {
         gameLogger.logGameOver(won = true, totalShots = 52, totalEnemyShots = 51)
 
-        assertEquals(listOf("19:59:48.680 game-over: result=win total-shots=52 enemy-total-shots=51"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 game-over: result=win total-shots=52 enemy-total-shots=51"), loggedLines())
     }
 
     @Test
     fun `logs lost game`() {
         gameLogger.logGameOver(won = false, totalShots = 48, totalEnemyShots = 48)
 
-        assertEquals(listOf("19:59:48.680 game-over: result=loss total-shots=48 enemy-total-shots=48"), logWriter.lines)
+        assertEquals(listOf("19:59:48.680 game-over: result=loss total-shots=48 enemy-total-shots=48"), loggedLines())
     }
 
     @Test
@@ -112,7 +113,7 @@ class GameLoggerTest {
                 "19:59:48.681 enemy-shot: pos=(5,5) result=hit",
                 "20:59:50.786 shot: pos=(6,0) result=miss",
             ),
-            logWriter.lines,
+            loggedLines(),
         )
     }
 
@@ -122,7 +123,7 @@ class GameLoggerTest {
 
         gameLogger.logShot(Shot(Position(0, 0), MISS))
 
-        assertEquals(listOf("03:04:05.006 shot: pos=(0,0) result=miss"), logWriter.lines)
+        assertEquals(listOf("03:04:05.006 shot: pos=(0,0) result=miss"), loggedLines())
     }
 
     @Test
@@ -145,17 +146,12 @@ class GameLoggerTest {
                 "19:59:48.680 game-over: result=loss total-shots=2 enemy-total-shots=2",
                 "19:59:48.680 enemy-ship: size=2 pos=(3,0) dir=horizontal",
             ),
-            logWriter.lines,
+            loggedLines(),
         )
     }
 
-    private class InMemoryLogWriter : LogWriter {
-
-        val lines = mutableListOf<String>()
-
-        override fun writeLine(line: String) {
-            lines.add(line)
-        }
+    private fun loggedLines(): List<String> {
+        return logWriter.toString().lines().dropLast(1)
     }
 
     private class MutableClock(
