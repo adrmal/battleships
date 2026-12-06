@@ -2,8 +2,12 @@ package jd.mg.ships.tournament
 
 import jd.mg.ships.tournament.api.ShipPlacement
 import jd.mg.ships.tournament.api.Shot
+import java.time.Clock
 
-class GameLogger {
+class GameLogger(
+    private val logWriter: LogWriter,
+    private val clock: Clock,
+) {
 
     fun logPlacedShip(ship: ShipPlacement) {
         TODO("Implement me")
@@ -24,4 +28,9 @@ class GameLogger {
     fun logGameOver(won: Boolean, totalShots: Int, totalEnemyShots: Int) {
         TODO("Implement me")
     }
+}
+
+interface LogWriter {
+
+    fun writeLine(line: String)
 }
