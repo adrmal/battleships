@@ -24,9 +24,9 @@ fun main() {
             gameLogger = GameLogger(writer, clock),
             random = Random.Default,
         )
-        val player1 = Player(id = "player-1", ownBoardId = "board-1", opponentBoardId = "board-2", bot = BotImpl())
-        val player2 = Player(id = "player-2", ownBoardId = "board-2", opponentBoardId = "board-1", bot = BotImpl())
+        val player1 = Player(id = "player-1", ownBoardId = "board-1", opponentBoardId = "board-2")
+        val player2 = Player(id = "player-2", ownBoardId = "board-2", opponentBoardId = "board-1")
 
-        gameService.playGame(player1, player2)
+        gameService.playGame(player1 to BotImpl(), player2 to BotImpl())
     }
 }

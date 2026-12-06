@@ -16,6 +16,7 @@ import kotlin.random.Random
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class GameServiceTest {
 
@@ -25,23 +26,17 @@ class GameServiceTest {
 
     @Test
     fun `game ends when all ships of the loser are sunk`() {
-        val player1 = player1(TestBot(1))
-        val player2 = player2(TestBot(2))
-
-        val result = gameService().playGame(player1, player2)
+        val result = play(TestBot(1), TestBot(2))
 
         assertEquals(GameEndReason.ALL_SHIPS_SUNK, result.reason)
-        assertEquals(setOf(player1, player2), setOf(result.winner, result.loser))
+        assertEquals(setOf(PLAYER_1, PLAYER_2), setOf(result.winner, result.loser))
         assertTrue(boardService.getBoard(result.loser.ownBoardId).allShipsSunk)
         assertTrue(!boardService.getBoard(result.winner.ownBoardId).allShipsSunk)
     }
 
     @Test
     fun `players take turns after every valid shot`() {
-        val player1 = player1(TestBot(3))
-        val player2 = player2(TestBot(4))
-
-        gameService().playGame(player1, player2)
+        play(TestBot(3), TestBot(4))
 
         val shotKinds = loggedMessages().filter { it.startsWith("shot:") || it.startsWith("enemy-shot:") }
             .map { it.substringBefore(":") }
@@ -50,15 +45,12 @@ class GameServiceTest {
 
     @Test
     fun `logs game from the perspective of player 1`() {
-        val player1 = player1(TestBot(5))
-        val player2 = player2(TestBot(6))
-
-        val result = gameService().playGame(player1, player2)
+        val result = play(TestBot(5), TestBot(6))
 
         val messages = loggedMessages()
-        val player1Ships = boardService.getBoard(player1.ownBoardId).ships
-        val player2Ships = boardService.getBoard(player2.ownBoardId).ships
-        val expectedResult = if (result.winner == player1) "win" else "loss"
+        val player1Ships = boardService.getBoard(PLAYER_1.ownBoardId).ships
+        val player2Ships = boardService.getBoard(PLAYER_2.ownBoardId).ships
+        val expectedResult = if (result.winner == PLAYER_1) "win" else "loss"
         val totalShots = messages.count { it.startsWith("shot:") }
         val totalEnemyShots = messages.count { it.startsWith("enemy-shot:") }
         assertEquals(player1Ships.map { shipMessage("place-ship", it) }, messages.take(ALL_SHIP_SIZES.size))
@@ -67,13 +59,13 @@ class GameServiceTest {
             messages[messages.size - ALL_SHIP_SIZES.size - 1],
         )
         assertEquals(player2Ships.map { shipMessage("enemy-ship", it) }, messages.takeLast(ALL_SHIP_SIZES.size))
-        assertEquals(boardService.getBoard(player2.ownBoardId).shots.size, totalShots)
-        assertEquals(boardService.getBoard(player1.ownBoardId).shots.size, totalEnemyShots)
+        assertEquals(boardService.getBoard(PLAYER_2.ownBoardId).shots.size, totalShots)
+        assertEquals(boardService.getBoard(PLAYER_1.ownBoardId).shots.size, totalEnemyShots)
     }
 
     @Test
     fun `every logged line starts with time of day`() {
-        gameService().playGame(player1(TestBot(7)), player2(TestBot(8)))
+        play(TestBot(7), TestBot(8))
 
         assertTrue(logWriter.toString().lines().dropLast(1).all { it.startsWith("19:59:48.680 ") })
     }
@@ -82,7 +74,7 @@ class GameServiceTest {
     fun `passes accepted ships and remaining sizes to the bot`() {
         val bot = TestBot(9)
 
-        gameService().playGame(player1(bot), player2(TestBot(10)))
+        play(bot, TestBot(10))
 
         val expectedRemainingSizes = ALL_SHIP_SIZES.indices.map { placedCount ->
             val remainingSizes = ALL_SHIP_SIZES.toMutableList()
@@ -96,72 +88,53 @@ class GameServiceTest {
     @Test
     fun `notifies bot only about its own valid shots`() {
         val bot = TestBot(11, invalidShotsPerTurn = 2)
-        val player1 = player1(bot)
 
-        gameService().playGame(player1, player2(TestBot(12)))
+        play(bot, TestBot(12))
 
-        assertEquals(boardService.getBoard(player1.opponentBoardId).shots, bot.receivedShotResults)
+        assertEquals(boardService.getBoard(PLAYER_1.opponentBoardId).shots, bot.receivedShotResults)
     }
 
     @Test
     fun `bot gets another attempt after an invalid shot`() {
-        val player1 = player1(TestBot(13, invalidShotsPerTurn = 2))
-        val player2 = player2(TestBot(14))
-
-        val result = gameService().playGame(player1, player2)
+        val result = play(TestBot(13, invalidShotsPerTurn = 2), TestBot(14))
 
         assertEquals(GameEndReason.ALL_SHIPS_SUNK, result.reason)
     }
 
     @Test
     fun `bot loses after three consecutive invalid shots`() {
-        val player1 = player1(TestBot(15))
-        val player2 = player2(TestBot(16, invalidShotsPerTurn = 3))
+        val result = play(TestBot(15), TestBot(16, invalidShotsPerTurn = 3))
 
-        val result = gameService().playGame(player1, player2)
-
-        assertEquals(GameResult(winner = player1, loser = player2, reason = GameEndReason.INVALID_MOVES), result)
+        assertEquals(GameResult(winner = PLAYER_1, loser = PLAYER_2, reason = GameEndReason.INVALID_MOVES), result)
     }
 
     @Test
     fun `bot loses after three consecutive invalid placements`() {
-        val player1 = player1(TestBot(17, invalidPlacements = true))
-        val player2 = player2(TestBot(18))
+        val result = play(TestBot(17, invalidPlacements = true), TestBot(18))
 
-        val result = gameService().playGame(player1, player2)
-
-        assertEquals(GameResult(winner = player2, loser = player1, reason = GameEndReason.INVALID_MOVES), result)
+        assertEquals(GameResult(winner = PLAYER_2, loser = PLAYER_1, reason = GameEndReason.INVALID_MOVES), result)
         assertEquals(listOf("game-over: result=loss total-shots=0 enemy-total-shots=0"), loggedMessages())
     }
 
     @Test
     fun `bot that throws an exception makes an invalid move`() {
-        val player1 = player1(TestBot(19))
-        val player2 = player2(TestBot(20, failingShots = true))
+        val result = play(TestBot(19), TestBot(20, failingShots = true))
 
-        val result = gameService().playGame(player1, player2)
-
-        assertEquals(GameResult(winner = player1, loser = player2, reason = GameEndReason.INVALID_MOVES), result)
+        assertEquals(GameResult(winner = PLAYER_1, loser = PLAYER_2, reason = GameEndReason.INVALID_MOVES), result)
     }
 
     @Test
     fun `bot loses when a move exceeds the time limit`() {
-        val player1 = player1(TestBot(21))
-        val player2 = player2(TestBot(22, shotDelay = Duration.ofMillis(500)))
+        val result = play(TestBot(21), TestBot(22, shotDelay = Duration.ofMillis(500)), gameService(moveTimeLimit = Duration.ofMillis(50)))
 
-        val result = gameService(moveTimeLimit = Duration.ofMillis(50)).playGame(player1, player2)
-
-        assertEquals(GameResult(winner = player1, loser = player2, reason = GameEndReason.MOVE_TIMEOUT), result)
+        assertEquals(GameResult(winner = PLAYER_1, loser = PLAYER_2, reason = GameEndReason.MOVE_TIMEOUT), result)
     }
 
     @Test
-    fun `draws both player orders`() {
-        val player1 = player1(TestBot(23))
-        val player2 = player2(TestBot(24))
-
-        val orders = (0 until 20).map { seed -> gameService(Random(seed)).drawPlayerOrder(player1, player2) }.toSet()
-
-        assertEquals(setOf(Pair(player1, player2), Pair(player2, player1)), orders)
+    fun `rejects game of players with the same id`() {
+        assertThrows<IllegalArgumentException> {
+            gameService().playGame(PLAYER_1 to TestBot(25), PLAYER_1.copy(ownBoardId = "board-3") to TestBot(26))
+        }
     }
 
     private fun gameService(
@@ -171,12 +144,8 @@ class GameServiceTest {
         return GameService(boardService, GameLogger(logWriter, clock), random, moveTimeLimit)
     }
 
-    private fun player1(bot: Bot): Player {
-        return Player(id = "player-1", ownBoardId = "board-1", opponentBoardId = "board-2", bot = bot)
-    }
-
-    private fun player2(bot: Bot): Player {
-        return Player(id = "player-2", ownBoardId = "board-2", opponentBoardId = "board-1", bot = bot)
+    private fun play(bot1: Bot, bot2: Bot, gameService: GameService = gameService()): GameResult {
+        return gameService.playGame(PLAYER_1 to bot1, PLAYER_2 to bot2)
     }
 
     private fun loggedMessages(): List<String> {
@@ -231,5 +200,10 @@ class GameServiceTest {
             receivedShotResults.add(shot)
             delegate.onShotResult(shot)
         }
+    }
+
+    private companion object {
+        val PLAYER_1 = Player(id = "player-1", ownBoardId = "board-1", opponentBoardId = "board-2")
+        val PLAYER_2 = Player(id = "player-2", ownBoardId = "board-2", opponentBoardId = "board-1")
     }
 }

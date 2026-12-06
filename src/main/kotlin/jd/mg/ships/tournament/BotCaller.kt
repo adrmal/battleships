@@ -11,20 +11,18 @@ class BotCaller(
     private val timeLimit: Duration,
 ) {
 
+    private val executor: ExecutorService = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory())
+
     fun <T> call(action: () -> T): T {
-        val future = BOT_EXECUTOR.submit(action)
+        val future = executor.submit(action)
         try {
-            return future.get(timeLimit.toNanos(), TimeUnit.NANOSECONDS)
+            return future.get(timeLimit.toMillis(), TimeUnit.MILLISECONDS)
         } catch (exception: TimeoutException) {
             future.cancel(true)
             throw MoveTimeoutException(exception)
         } catch (exception: ExecutionException) {
             throw BotFailureException("Bot failed to make a move", exception.cause)
         }
-    }
-
-    companion object {
-        private val BOT_EXECUTOR: ExecutorService = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory())
     }
 }
 
